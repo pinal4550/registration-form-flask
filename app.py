@@ -4,13 +4,16 @@ from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
+# ----------------------------
+# CONFIG
+# ----------------------------
 UPLOAD_FOLDER = "static/uploads"
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 # ----------------------------
-# CREATE DATABASE + TABLE
+# INIT DATABASE
 # ----------------------------
 def init_db():
     conn = sqlite3.connect("users.db")
@@ -40,18 +43,20 @@ def init_db():
 
 init_db()
 
-
+# ----------------------------
+# HOME PAGE
+# ----------------------------
 @app.route("/")
 def home():
     return render_template("register.html")
 
 
+# ----------------------------
+# REGISTER USER
+# ----------------------------
 @app.route("/register", methods=["POST"])
 def register():
 
-    # -------------------------
-    # GET FORM DATA
-    # -------------------------
     full_name = request.form.get("full_name")
     dob = request.form.get("dob")
     gender = request.form.get("gender")
@@ -67,25 +72,18 @@ def register():
     confirm_password = request.form.get("confirm_password")
     image = request.files.get("image")
 
-    # -------------------------
-    # PASSWORD CHECK
-    # -------------------------
+    # password check
     if password != confirm_password:
         return render_template("register.html", error="Passwords do not match!")
 
-    # -------------------------
-    # IMAGE SAVE
-    # -------------------------
+    # save image
     image_filename = None
-
     if image and image.filename != "":
         image_filename = image.filename.replace(" ", "_")
         image_path = os.path.join(app.config["UPLOAD_FOLDER"], image_filename)
         image.save(image_path)
 
-    # -------------------------
-    # SAVE TO SQLITE
-    # -------------------------
+    # insert into database
     conn = sqlite3.connect("users.db")
     cursor = conn.cursor()
 
@@ -108,5 +106,25 @@ def register():
     return render_template("register.html", success="Registration Successful!")
 
 
+# ----------------------------
+# USERS PAGE (DATABASE VIEW)
+# ----------------------------
+@app.route("/users")
+def show_users():
+
+    conn = sqlite3.connect("users.db")
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM users")
+    users = cursor.fetchall()
+
+    conn.close()
+
+    return render_template("users.html", users=users)
+
+
+# ----------------------------
+# RUN APP (RENDER READY)
+# ----------------------------
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=10000)
