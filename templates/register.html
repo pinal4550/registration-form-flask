@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Registration Form</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: Arial;
+    }
+
+    .card {
+      width: 750px;
+      background: #fff;
+      padding: 30px;
+      border-radius: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .title {
+      text-align: center;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .profile {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      margin: auto;
+      margin-bottom: 10px;
+      border: 2px solid #ddd;
+    }
+
+    .error {
+      color: red;
+      font-size: 13px;
+      margin-top: -10px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <h3 class="title">Create Account</h3>
+
+  <form action="/register" method="POST" enctype="multipart/form-data" onsubmit="return validateForm()">
+
+    <!-- IMAGE (NO PDF ALLOWED) -->
+    <img id="preview" class="profile" src="https://via.placeholder.com/90">
+
+    <input class="form-control mb-2"
+           type="file"
+           name="image"
+           accept="image/png, image/jpeg, image/jpg"
+           required
+           onchange="previewImage(event)">
+
+    <div id="imgError" class="error"></div>
+
+    <!-- NAME -->
+    <input class="form-control mb-2"
+           type="text"
+           name="full_name"
+           placeholder="Full Name"
+           required>
+
+    <!-- DOB (4-digit year enforced by validation) -->
+    <input class="form-control mb-2"
+           type="date"
+           name="dob"
+           id="dob"
+           required>
+
+    <div id="dobError" class="error"></div>
+
+    <!-- GENDER -->
+    <select class="form-control mb-2" name="gender" required>
+      <option value="">Select Gender</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>Other</option>
+    </select>
+
+    <!-- EMAIL -->
+    <input class="form-control mb-2"
+           type="email"
+           name="email"
+           placeholder="Email"
+           required>
+
+    <!-- PHONE -->
+    <input class="form-control mb-2"
+           type="text"
+           name="phone"
+           placeholder="Phone"
+           required>
+
+    <!-- USERNAME -->
+    <input class="form-control mb-2"
+           type="text"
+           name="username"
+           placeholder="Username"
+           required>
+
+    <!-- PASSWORD -->
+    <input class="form-control mb-2"
+           type="password"
+           name="password"
+           id="password"
+           placeholder="Password"
+           required>
+
+    <!-- CONFIRM PASSWORD -->
+    <input class="form-control mb-2"
+           type="password"
+           name="confirm_password"
+           id="confirm_password"
+           placeholder="Confirm Password"
+           required>
+
+    <div id="passError" class="error"></div>
+
+    <!-- ADDRESS -->
+    <input class="form-control mb-2"
+           type="text"
+           name="address"
+           placeholder="Address">
+
+    <input class="form-control mb-2"
+           type="text"
+           name="city"
+           placeholder="City">
+
+    <input class="form-control mb-2"
+           type="text"
+           name="state"
+           placeholder="State">
+
+    <input class="form-control mb-2"
+           type="text"
+           name="zip"
+           placeholder="ZIP Code">
+
+    <input class="form-control mb-3"
+           type="text"
+           name="country"
+           placeholder="Country">
+
+    <button class="btn btn-dark w-100">Register</button>
+
+  </form>
+
+</div>
+
+<script>
+
+// IMAGE PREVIEW + BASIC CHECK
+function previewImage(event){
+  let file = event.target.files[0];
+
+  if(file){
+    let fileType = file.type;
+
+    if(!fileType.includes("image")){
+      document.getElementById("imgError").innerText = "Only image files allowed (no PDF)";
+      event.target.value = "";
+      return;
+    }
+
+    document.getElementById("imgError").innerText = "";
+    document.getElementById("preview").src = URL.createObjectURL(file);
+  }
+}
+
+// FULL VALIDATION
+function validateForm(){
+
+  // PASSWORD MATCH
+  let pass = document.getElementById("password").value;
+  let confirm = document.getElementById("confirm_password").value;
+
+  if(pass !== confirm){
+    document.getElementById("passError").innerText = "Passwords do not match!";
+    return false;
+  } else {
+    document.getElementById("passError").innerText = "";
+  }
+
+  // DOB VALIDATION (4-digit year check)
+  let dob = document.getElementById("dob").value;
+
+  if(dob){
+    let year = new Date(dob).getFullYear();
+
+    if(year < 1900 || year > new Date().getFullYear()){
+      document.getElementById("dobError").innerText = "Enter valid birth year";
+      return false;
+    } else {
+      document.getElementById("dobError").innerText = "";
+    }
+  }
+
+  return true;
+}
+
+</script>
+
+</body>
+</html>
